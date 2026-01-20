@@ -30,7 +30,7 @@ display(It first, It last, It end)
 }
 
 
-// functor called for each combination.
+// functor called for each permutation.
 class f
 {
     unsigned len;
@@ -39,7 +39,7 @@ public:
     explicit f(unsigned l) : len(l), count(0) {}
 
     template <class It>
-        bool operator()(It first, It last)  // called for each combination
+        bool operator()(It first, It last)  // called for each permutation
         {
             ++count;
             display(first, last, std::next(last, len - std::distance(first, last)));
