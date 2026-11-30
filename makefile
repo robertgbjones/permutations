@@ -1,7 +1,9 @@
-EXE	:= $(shell basename $$PWD)
-
-CXXFLAGS =             \
-    -std=c++20         \
+EXE	     := $(shell basename $$PWD)
+DEBUG    := $(EXE)-dbg
+CXX      := $(HOME)/local/gcc-16.2.0/bin/g++
+TAGFILE  := cxxtags.vi
+CXXFLAGS :=            \
+    -std=c++23         \
     -O0                \
     -D_GLIBCXX_DEBUG   \
     -g                 \
@@ -14,17 +16,25 @@ CXXFLAGS =             \
     -Wunused           \
     -fsanitize=address \
 
-.PHONY: clean all run
+%: %.cpp
+	$(CXX) -DDEBUG=0 $(CXXFLAGS) $< -o $@
 
-# all: run
+%-dbg: %.cpp
+	$(CXX) -DDEBUG=1 $(CXXFLAGS) $< -o $@
 
-$(EXE): permutations.hpp
+.PHONY: clean all tags exe debug
 
-run: $(EXE)
-	./$(EXE)
-	
+exe: $(EXE)
+
+debug: $(DEBUG)
+
+tags:
+	rm -f $(TAGFILE) && ctags --excmd=number  --recurse --sort=1 --c++-kinds=+p --fields=+iaS --extras=+q --language-force=C++ -f $(TAGFILE) $(realpath -m .)
+
+all: exe debug tags
+
 clean:
 	-rm -f $(EXE)
-
-
+	-rm -f $(DEBUG)
+	-rm -f $(TAGFILE)
 
